@@ -1,5 +1,10 @@
 # Changelog — frio-que-prova
 
+## Fechamento da quíntupla — 2026-12-17
+
+- Pins PlatformIO atualizados (espressif32 9.0.0, DallasTemperature 4.1.0) e vigia semanal de frescor do firmware (Dependabot não cobre PlatformIO).
+- `docs/ESPECIALISTAS.md` ESP-01–21 e `docs/ARSENAL-2026-12-17.md`.
+
 ## 1.0.2 — 2026-12-17
 
 - Correções da auditoria quíntupla (passadas 3/4): falha de sensor não

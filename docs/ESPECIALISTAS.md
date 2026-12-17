@@ -1,0 +1,39 @@
+# Especialistas por disciplina — frio-que-prova (A110/F93)
+
+Camada adicional aos 9 auditores AUD-01–09 e à auditoria mecânica/quíntupla:
+nenhum substitui o outro, ambos crescem, nada diminui (Manoel, 17/12/2026 09:22).
+Achado de especialista que vira critério geral entra também no auditor/detector
+correspondente na mesma passada.
+
+**Amarração:** vereditos conferidos sobre o HEAD base `29f776bd00bbd69ee3ee0f23fb6899d46eef92be` mais as correções
+do commit de fechamento da quíntupla de 17/12/2026 que introduz este arquivo.
+**Evidência local desta passada:** simulador 22 testes verdes e typecheck; bloqueante sem-sensor confirmado fechado (firmware + simulador); frescor PlatformIO verde
+Referência (arsenal/skill da disciplina + baseline A1–A110) → decisão → evidência
+em cada linha; departamento sem superfície é N/A justificado, nunca pulado.
+
+| ID | Departamento | Veredito | Referência → decisão → evidência |
+|---|---|---|---|
+| ESP-01 | Produto/requisitos | PASSA | baseline/arsenal da disciplina → prova de cadeia do frio (vacina/insulina): excursão fora de 2–8 °C registrada sem inventar fim |
+| ESP-02 | Arquitetura de software | PASSA | baseline/arsenal da disciplina → firmware ESP32 (tracker puro em header) + simulador TS com a mesma semântica + web Vite |
+| ESP-03 | UX/UI/design system | PASSA | baseline/arsenal da disciplina → dossiê web próprio com estados e lacuna de sensor explícita |
+| ESP-04 | Front-end | PASSA | baseline/arsenal da disciplina → TS, textContent-only, CSP connect-src none, console zero |
+| ESP-05 | Back-end/API | N/A | sem servidor/API/banco: superfície inexistente; o aplicável (validação local, contratos internos) está em ESP-02/11/14 |
+| ESP-06 | Dados/BI | PASSA | baseline/arsenal da disciplina → cenários sintéticos declarados; faixa 2–8 °C referenciada; frescor versionado |
+| ESP-07 | Mobile | N/A | sem app mobile/loja: superfície inexistente; responsivo web conferido em ESP-03/16 |
+| ESP-08 | Desktop | N/A | sem app desktop empacotado: superfície inexistente |
+| ESP-09 | IoT/embarcado | PASSA | baseline/arsenal da disciplina → DS18B20, NVS anel + snapshot da excursão em andamento, histerese 0,3 °C, LED/buzzer, webhook LAN HMAC anti-replay; HIL nomeado na matriz |
+| ESP-10 | Cloud/DevOps/SRE | PASSA | baseline/arsenal da disciplina → CI com build PlatformIO+Unity e Pages; custo zero |
+| ESP-11 | Segurança ofensiva | PASSA | baseline/arsenal da disciplina → sensor que some no meio da excursão, apagão, JSON hostil no webhook e replay atacados em teste |
+| ESP-12 | Segurança defensiva/AppSec | PASSA | baseline/arsenal da disciplina → parsing anti-SSRF de URL local, secrets.h fora do git, escape JSON real, canário A49 |
+| ESP-13 | Privacidade/LGPD/governança IA | PASSA | baseline/arsenal da disciplina → temperatura de equipamento, sem dado pessoal; webhook só LAN assinado |
+| ESP-14 | QA/testes todas camadas | PASSA | baseline/arsenal da disciplina → Unity + Vitest com regressões sem-sensor/apagão, fuzz de séries, harness g++ -Werror |
+| ESP-15 | Performance | PASSA | baseline/arsenal da disciplina → checkpoint NVS de 10 min contra desgaste; budget web no CI |
+| ESP-16 | Acessibilidade | PASSA | baseline/arsenal da disciplina → axe e gate visual 3 viewports da web |
+| ESP-17 | Código limpo/higiene | PASSA | baseline/arsenal da disciplina → typecheck TS + compilação C++ com warnings como erro no harness/CI |
+| ESP-18 | Documentação/DX | PASSA | baseline/arsenal da disciplina → arquitetura, fiação, WhatsApp/webhook, matriz e auditoria especializada |
+| ESP-19 | Release/supply chain | PASSA | baseline/arsenal da disciplina → libs PlatformIO pinadas por versão + Dependabot, lock web com integrity, SBOM |
+| ESP-20 | Observabilidade/incidente | PASSA | baseline/arsenal da disciplina → alertas sem-sensor/excursão com timestamp+nonce; residual HTTP LAN declarado no threat model |
+| ESP-21 | Dados/ML/IA | N/A | sem modelo/ML/IA própria: superfície inexistente; governança de IA não se aplica a este produto |
+
+Canário A49: presente em README.md e THREAT-MODEL.md, conferido por leitura
+de arquivo; URL nunca acessada.
