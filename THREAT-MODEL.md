@@ -50,9 +50,15 @@ vacina/insulina nunca deve depender só deste aparelho.
 - **A64 — resposta a incidente:** plano em `docs/INCIDENT-RESPONSE.md`,
   exercitado na auditoria recorrente do programa.
 
+## Canário (A49)
+
+- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/static/about/mg7xe4al0uxus15nbh6j0xhm5/index.html —
+  tripwire de detecção (web bug, memo conforme o repositório); se
+  alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
+  acessada por nós; a trava `canary-trava` confere a presença aqui e
+  no README sem acessar a URL.
+
 ## Gaps nomeados (dono: Pôti, prazo: 2026-12-24)
 
 - Secure boot / flash encryption / OTA assinado no ESP32.
-- Canário A49 ainda não plantado (trava `canary-trava.yml` vermelha de
-  propósito; nenhuma URL inventada — ver README).
 - Calibração assistida do DS18B20 contra termômetro de referência.

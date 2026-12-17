@@ -1,5 +1,9 @@
 # Changelog — frio-que-prova
 
+## 1.0.1 — 2026-12-17
+
+- Canário A49 plantado (README + THREAT-MODEL, URL nunca acessada); axe-core real (violação do dossiê corrigida), regressão visual pixelmatch com baselines, performance budget com ratchet medido, estado carregando; matriz A65 ligada no README e auditoria AUD-01–09 em `docs/AUDITORIA-ESPECIALIZADA.md`.
+
 ## 1.0.0 — 2026-12-17
 
 - Lançamento: guardião da cadeia do frio (faixa 2–8 °C) para geladeira

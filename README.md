@@ -60,11 +60,14 @@ Sem conta, sem rastreamento, sem requisição externa na página (CSP
 restritiva). Firmware sem segredo embutido (`secrets.h` fora do Git),
 webhook só local com HMAC e fail-closed. Detalhes em
 [THREAT-MODEL.md](THREAT-MODEL.md) e [SECURITY.md](SECURITY.md).
+Matriz de testes por camada (A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md) ·
+Auditoria especializada AUD-01–09: [docs/AUDITORIA-ESPECIALIZADA.md](docs/AUDITORIA-ESPECIALIZADA.md).
 
-**Ressalva do canário (A49):** o token canário ainda não foi plantado
-(criação em canarytokens.org não devolveu URL utilizável neste ambiente);
-nenhuma URL foi inventada. A trava `canary-trava.yml` falha de propósito
-até o plantio real.
+- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/static/about/mg7xe4al0uxus15nbh6j0xhm5/index.html —
+  tripwire de detecção (web bug, memo conforme o repositório); se
+  alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
+  acessada por nós; a trava `canary-trava` confere a presença aqui e
+  no THREAT-MODEL sem acessar a URL.
 
 ## Licença
 

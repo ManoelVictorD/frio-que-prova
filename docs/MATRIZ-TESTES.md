@@ -10,9 +10,9 @@
 | 4 | Contrato/API | N/A | Sem API/servidor; formato do webhook documentado em docs/whatsapp.md e gerado com campos fixos |
 | 5 | Sistema | ⚠️ GAP (dono: Pôti, prazo: 2026-12-24) | Ponta a ponta firmware→webhook→WhatsApp exige bancada com ESP32 real |
 | 6 | E2E/UI | ✅ | Console-check Playwright/Chromium com interação, console silencioso (A39) |
-| 7 | Acessibilidade | ✅ | quality-check: lang, título, h1 único, rótulos, foco visível, contraste dos tokens, aria no gráfico |
-| 8 | Visual | ✅ | quality-check captura 3 viewports (360/768/1280) e reprova overflow horizontal; capturas olhadas na entrega |
-| 9 | Performance | ✅ | quality-check: orçamento de bundle (JS+CSS ≤ 200 kB) e carregamento local medido |
+| 7 | Acessibilidade | ✅ | axe-core real 0 critical/serious nos 3 viewports (visual-regression) + quality-check: lang, h1 único, rótulos, foco visível, contraste dos tokens, aria no gráfico; violação scrollable-region-focusable do dossiê corrigida e re-verificada |
+| 8 | Visual | ✅ | Regressão pixelmatch com baselines versionadas (web/tests/visual-baselines/, relógio congelado) desktop/tablet/mobile + overflow horizontal reprovado; capturas olhadas |
+| 9 | Performance | ✅ | perf-budget com ratchet medido (JS+CSS 15.792 bytes, teto 18.200) reprovando no CI + carregamento local medido no quality-check |
 | 10 | Carga | N/A | Sem servidor; hospedagem estática do GitHub Pages |
 | 11 | Estresse | ✅ | Fuzz de 10 mil séries hostis; cenário limitado a 10.080 leituras |
 | 12 | Soak | ⚠️ GAP (dono: Pôti, prazo: 2026-12-24) | Aparelho 24/7 sem bancada longa; wrap de millis() corrigido e testado (test_monotonic) |

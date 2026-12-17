@@ -51,3 +51,12 @@ input[type=text]{font:inherit;padding:9px 12px;border:1px solid var(--borda);bor
   padding:12px 16px;border-radius:0 var(--raio) var(--raio) 0;margin-top:18px;line-height:1.55}
 footer{color:var(--tinta-suave);margin-top:26px;line-height:1.6;font-size:.92rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Estados (A95): carregando com skeleton da altura do gráfico (sem
+   salto de layout) e vazio com próxima ação. */
+.estado-carregando{color:var(--tinta-suave)}
+.estado-vazio{color:var(--tinta-suave);border:1px dashed var(--borda);border-radius:var(--raio);padding:16px;background:var(--neve)}
+.skeleton{border-radius:var(--raio);background:var(--borda)}
+.skeleton-grafico{height:300px;margin-bottom:12px;animation:skeleton-pulso 1.2s ease-in-out infinite alternate}
+@keyframes skeleton-pulso{from{opacity:.45}to{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.skeleton-grafico{animation:none}}

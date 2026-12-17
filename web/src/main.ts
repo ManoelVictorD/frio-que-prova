@@ -88,6 +88,15 @@ function grafico(readings: Reading[]): SVGSVGElement {
 
 function render() {
   const readings = generateScenario(cenario, INICIO, 360, ambiente);
+  app.setAttribute("aria-busy", "false");
+  if (readings.length === 0) {
+    const vazio = el("main");
+    const caixa = el("div", "estado-vazio", "Nenhuma leitura para mostrar. Escolha um cenário acima para gerar a série simulada.");
+    caixa.dataset.estado = "vazio";
+    vazio.append(caixa);
+    app.replaceChildren(vazio);
+    return;
+  }
   const s = summarize(readings);
   const ultima = readings[readings.length - 1];
   const estado = classify(ultima?.tempC ?? null);
@@ -162,6 +171,8 @@ function render() {
   const dossie = el("pre", `dossie${s.excursoes.length ? " alerta" : ""}`,
     dossierText(readings, equipamento));
   dossie.id = "dossie";
+  dossie.tabIndex = 0; // região rolável focável (axe scrollable-region-focusable)
+  dossie.setAttribute("aria-label", "Dossiê de excursão (texto rolável)");
   lateral.append(dossie);
   const alerta = alertMessage(ultima?.tempC ?? null, equipamento, ultima?.t ?? INICIO);
   lateral.append(el("p", "legenda", alerta

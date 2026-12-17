@@ -17,7 +17,8 @@ Identidade própria (nunca a paleta de outros projetos do autor):
 Layout-assinatura: **gráfico de temperatura contínuo** com a faixa
 2–8 °C sombreada em gelo e limites tracejados rotulados, excursões em
 vermelho grosso, e **dossiê lateral** em fonte monoespaçada (documento
-de prova). Tipografia do sistema (zero fontes externas). Estados:
+de prova). Tipografia do sistema (zero fontes externas). Estados: carregando (skeleton do gráfico com aria-busy, sem salto
+de layout), vazio (nenhuma excursão/sem leitura, com próxima ação),
 normal (verde), excursão alta/baixa (vermelho), sem sensor (buraco na
 curva + contagem). Contraste texto/fundo ≥ 4,5:1 nos pares usados;
 foco visível de 3 px; alvos ≥ 40 px.
