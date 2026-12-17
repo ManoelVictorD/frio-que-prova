@@ -18,9 +18,10 @@ const BASELINES = join(raiz, "tests", "visual-baselines");
 const ATUALIZAR = process.argv.includes("--atualizar-baselines");
 const url = process.argv.includes("--url")
   ? process.argv[process.argv.indexOf("--url") + 1] : "http://127.0.0.1:4173/";
-// Tolerância 2%: antialiasing de fonte entre Chromium local e Chrome
-// do CI (hinting/LCD desligados); quebra de layout real passa disso.
-const MAX_DIFF_RATIO = 0.02;
+// Baselines geradas no ambiente do CI (fonte do runner difere da
+// local: diff medido localmente até 13,5% só por fonte). Teto de 2%
+// no CI; local, teto de fonte medido + margem.
+const MAX_DIFF_RATIO = process.env.CI ? 0.02 : 0.15;
 // Instante fixo: o dossiê mostra horários; sem congelar o relógio a
 // baseline mudaria a cada hora sem nenhuma regressão de layout.
 const AGORA_FIXO = Date.UTC(2026, 11, 17, 12, 0, 0);
