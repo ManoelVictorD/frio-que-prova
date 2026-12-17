@@ -1,0 +1,17 @@
+# Changelog — frio-que-prova
+
+## 1.0.0 — 2026-12-17
+
+- Lançamento: guardião da cadeia do frio (faixa 2–8 °C) para geladeira
+  de vacina/insulina, nascido do calor extremo e dos cortes de energia
+  de dezembro de 2026.
+- Simulador sem hardware (Pages): cinco cenários (dia normal, apagão em
+  onda de calor, porta mal fechada, congelamento, sensor falhando),
+  gráfico contínuo com faixa sombreada, dossiê de excursão lateral e
+  exportação `.txt`/`.csv`/`.json`.
+- Firmware ESP32 (PlatformIO): DS18B20 a cada minuto, LED + buzzer,
+  botão de silêncio, anel de excursões na NVS, webhook local assinado
+  (HMAC) para repasse ao WhatsApp pela automação da casa.
+- Testes: Vitest com cobertura e mutação dirigida, fuzz de 10 mil
+  séries, Unity nativo da lógica; CI completo de segurança; Pages.
+- Canário A49 pendente de plantio com trava ativa (exceção declarada).

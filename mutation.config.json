@@ -1,0 +1,47 @@
+{
+  "score_break": 100,
+  "mutantes": [
+    {
+      "nome": "teto-faixa-8",
+      "arquivo": "simulator/src/coldchain.ts",
+      "de": "export const MAX_C = 8;",
+      "para": "export const MAX_C = 9;",
+      "comando": [
+        "npm",
+        "--prefix",
+        "simulator",
+        "test",
+        "--",
+        "src/coldchain.test.ts"
+      ]
+    },
+    {
+      "nome": "piso-faixa-2",
+      "arquivo": "simulator/src/coldchain.ts",
+      "de": "export const MIN_C = 2;",
+      "para": "export const MIN_C = 1;",
+      "comando": [
+        "npm",
+        "--prefix",
+        "simulator",
+        "test",
+        "--",
+        "src/coldchain.test.ts"
+      ]
+    },
+    {
+      "nome": "limite-inclusivo",
+      "arquivo": "simulator/src/coldchain.ts",
+      "de": "if (tempC > MAX_C) return \"excursao-alta\";",
+      "para": "if (tempC >= MAX_C) return \"excursao-alta\";",
+      "comando": [
+        "npm",
+        "--prefix",
+        "simulator",
+        "test",
+        "--",
+        "src/coldchain.test.ts"
+      ]
+    }
+  ]
+}
