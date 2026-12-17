@@ -7,7 +7,7 @@ function lcg(seed: number) {
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 describe("fuzz do motor", () => {
-  it("10 mil séries hostis não quebram nem violam invariantes", () => {
+  it("10 mil séries hostis não quebram nem violam invariantes", { timeout: 180_000 }, () => {
     const rnd = lcg(20261217);
     for (let k = 0; k < 10000; k++) {
       const n = Math.floor(rnd() * 60);

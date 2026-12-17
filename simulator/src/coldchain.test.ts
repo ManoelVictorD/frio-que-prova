@@ -44,10 +44,26 @@ describe("excursões", () => {
     expect(ex).toHaveLength(1);
     expect(ex[0]).toMatchObject({ tipo: "baixa", valeC: -2, fim: null });
   });
-  it("sem sensor interrompe a excursão e duas excursões se separam", () => {
-    expect(detectExcursions(serie([9, null, 9]))).toHaveLength(2);
+  it("regressão 3.1: sem sensor NÃO fecha excursão — mesma excursão com lacuna", () => {
+    const ex = detectExcursions(serie([9, null, 9]));
+    expect(ex).toHaveLength(1);
+    expect(ex[0]).toMatchObject({ comLacuna: true, lacunaMin: 1, fim: null });
     expect(detectExcursions([])).toEqual([]);
     expect(detectExcursions(serie([4, 5, 6]))).toEqual([]);
+    expect(detectExcursions(serie([4, null, 4]))).toEqual([]);
+  });
+  it("regressão 3.1: sensor volta normal fecha com lacuna registrada", () => {
+    const ex = detectExcursions(serie([9, null, null, 4]));
+    expect(ex).toHaveLength(1);
+    expect(ex[0]).toMatchObject({ comLacuna: true, lacunaMin: 2, duracaoMin: 3 });
+    expect(ex[0]?.fim).toBe(T0 + 3 * 60000);
+    expect(dossierText(serie([9, null, 4]), "G1")).toContain("Lacuna sem sensor");
+  });
+  it("regressão 3.2: histerese — oscilação em 8 °C não vira rajada de excursões", () => {
+    const ex = detectExcursions(serie([8.1, 7.9, 8.1, 7.9, 4]));
+    expect(ex).toHaveLength(1);
+    expect(ex[0]?.fim).toBe(T0 + 4 * 60000);
+    expect(detectExcursions(serie([1.9, 2.1, 1.9, 4]))).toHaveLength(1);
   });
   it("ordena leituras fora de ordem", () => {
     const rs = serie([4, 9, 4]).reverse();
@@ -60,7 +76,9 @@ describe("resumo e dossiê", () => {
     const s = summarize(serie([4, 8, 12, null]));
     expect(s).toMatchObject({ total: 4, validas: 3, semSensor: 1, minC: 4, maxC: 12 });
     expect(s.dentroFaixaPct).toBeCloseTo(66.7);
-    expect(s.minutosFora).toBe(1);
+    // Sem sensor no fim não inventa fim de excursão: duração provada = 0.
+    expect(s.minutosFora).toBe(0);
+    expect(s.excursoes[0]).toMatchObject({ comLacuna: true, fim: null });
   });
   it("série vazia não quebra", () => {
     const s = summarize([]);

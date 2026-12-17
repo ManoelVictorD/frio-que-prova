@@ -21,6 +21,7 @@
 #include "coldchain.h"
 #include "local_url.h"
 #include "monotonic.h"
+#include "webhook.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -49,6 +50,10 @@ frio::ExcursionTracker tracker;
 uint64_t ultima_leitura_ms = 0;
 uint64_t silencio_ate_ms = 0;
 float ultima_temp_c = NAN;
+uint64_t ultimo_checkpoint_ms = 0;
+float pico_persistido = NAN;
+float vale_persistido = NAN;
+constexpr uint64_t kCheckpointMs = 10ULL * 60 * 1000;  // NVS: ver Persistir
 
 String HorarioIso() {
   time_t agora = time(nullptr);
@@ -56,7 +61,7 @@ String HorarioIso() {
   char buf[32];
   struct tm tmv;
   localtime_r(&agora, &tmv);
-  strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S", &tmv);
+  strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S-03:00", &tmv);  // fuso fixo -3 (configTime)
   return String(buf);
 }
 
@@ -66,15 +71,54 @@ void RegistrarExcursao() {
   uint32_t idx = prefs.getUInt("exc_idx", 0);
   char chave[16];
   snprintf(chave, sizeof(chave), "exc_%u", idx % 32);
-  char valor[160];
+  char valor[224];
   snprintf(valor, sizeof(valor),
-           "{\"fim\":\"%s\",\"duracao_min\":%llu,\"pico_c\":%.1f,\"vale_c\":%.1f}",
+           "{\"fim\":\"%s\",\"duracao_min\":%llu,\"pico_c\":%.1f,"
+           "\"vale_c\":%.1f,\"com_lacuna\":%s,\"lacuna_min\":%llu}",
            HorarioIso().c_str(),
            static_cast<unsigned long long>(tracker.fechada_duracao_ms / 60000),
-           tracker.fechada_pico_c, tracker.fechada_vale_c);
+           tracker.fechada_pico_c, tracker.fechada_vale_c,
+           tracker.fechada_com_lacuna ? "true" : "false",
+           static_cast<unsigned long long>(tracker.fechada_lacuna_ms / 60000));
   prefs.putString(chave, valor);
   prefs.putUInt("exc_idx", idx + 1);
   prefs.putUInt("exc_total", tracker.total_excursoes);
+}
+
+// Excursão EM ANDAMENTO também vai à NVS (achado 3.2): apagão no
+// meio da excursão — o cenário central — não apaga início/pico/total.
+// Checkpoint em transição, mudança de pico/vale ou a cada 10 min
+// (desgaste de flash: escrever a cada leitura de 1 min encurtaria a
+// vida da NVS; o intervalo sem checkpoint vira lacuna marcada).
+void PersistirExcursaoEmAndamento(uint64_t agora_ms) {
+  const frio::SnapshotExcursao snap = tracker.TirarSnapshot(agora_ms);
+  prefs.putBool("ativa", snap.em_excursao);
+  if (!snap.em_excursao) return;
+  prefs.putULong64("ativa_dur_ms", snap.duracao_ms);
+  prefs.putFloat("ativa_pico", snap.pico_c);
+  prefs.putFloat("ativa_vale", snap.vale_c);
+  prefs.putUInt("ativa_leituras", snap.leituras);
+  prefs.putULong64("ativa_lacuna_ms", snap.lacuna_ms);
+  prefs.putBool("ativa_sem_sensor", snap.sem_sensor);
+  prefs.putUInt("exc_total", snap.total_excursoes);
+  ultimo_checkpoint_ms = agora_ms;
+  pico_persistido = snap.pico_c;
+  vale_persistido = snap.vale_c;
+}
+
+void RestaurarExcursaoEmAndamento(uint64_t agora_ms) {
+  if (!prefs.getBool("ativa", false)) return;
+  frio::SnapshotExcursao snap;
+  snap.em_excursao = true;
+  snap.duracao_ms = prefs.getULong64("ativa_dur_ms", 0);
+  snap.pico_c = prefs.getFloat("ativa_pico", NAN);
+  snap.vale_c = prefs.getFloat("ativa_vale", NAN);
+  snap.leituras = prefs.getUInt("ativa_leituras", 0);
+  snap.total_excursoes = prefs.getUInt("exc_total", 0);
+  snap.lacuna_ms = prefs.getULong64("ativa_lacuna_ms", 0);
+  snap.sem_sensor = prefs.getBool("ativa_sem_sensor", false);
+  // Snapshot implausível é descartado, nunca vira prova inventada.
+  if (!tracker.Restaurar(snap, agora_ms)) prefs.putBool("ativa", false);
 }
 
 String AssinarHmac(const String& corpo) {
@@ -97,22 +141,34 @@ String AssinarHmac(const String& corpo) {
 
 // Alerta só para a rede de casa, assinado e fail-closed: sem URL local
 // válida ou sem segredo, nada sai (o buzzer e o registro continuam).
-void EnviarAlerta(const char* evento, float temp_c) {
+void EnviarAlerta(const char* evento, float temp_c, bool com_lacuna) {
   if (strlen(ALERT_WEBHOOK_URL) == 0 || strlen(ALERT_WEBHOOK_SECRET) == 0) return;
   if (!frio::IsLocalUrl(ALERT_WEBHOOK_URL)) return;
   if (WiFi.status() != WL_CONNECTED) return;
-  char corpo[320];
-  snprintf(corpo, sizeof(corpo),
-           "{\"evento\":\"%s\",\"equipamento\":\"%s\",\"temperatura_c\":%.1f,"
-           "\"faixa_c\":[2,8],\"horario\":\"%s\",\"texto\":\"Frio que Prova: "
-           "%s em %s (%.1f C, faixa 2-8 C). Confira porta e energia.\"}",
-           evento, EQUIPAMENTO, temp_c, HorarioIso().c_str(), evento, EQUIPAMENTO,
-           temp_c);
+  // Anti-replay: nonce monotônico persistido (gravado ANTES de enviar,
+  // nunca reutilizado nem após crash) + timestamp; a assinatura cobre
+  // "<timestamp>.<nonce>.<corpo>" e o receptor rejeita janela vencida
+  // e nonce repetido (docs/whatsapp.md).
+  const uint64_t nonce = prefs.getULong64("alerta_nonce", 0) + 1;
+  prefs.putULong64("alerta_nonce", nonce);
+  const time_t agora = time(nullptr);
+  const int64_t timestamp = agora >= 1700000000 ? static_cast<int64_t>(agora) : 0;
+  char corpo[640];
+  if (!frio::MontarPayloadAlerta(corpo, sizeof(corpo), evento, EQUIPAMENTO,
+                                 frio::LeituraValida(temp_c), temp_c,
+                                 HorarioIso().c_str(), timestamp, nonce,
+                                 com_lacuna)) {
+    return;  // payload não coube: nada sai cortado/inválido
+  }
+  char base[768];
+  if (!frio::MontarBaseAssinatura(base, sizeof(base), timestamp, nonce, corpo)) return;
   HTTPClient http;
   http.setTimeout(5000);
   if (!http.begin(ALERT_WEBHOOK_URL)) return;
   http.addHeader("Content-Type", "application/json");
-  http.addHeader("X-Frio-Signature", AssinarHmac(String(corpo)));
+  http.addHeader("X-Frio-Timestamp", String(static_cast<long long>(timestamp)));
+  http.addHeader("X-Frio-Nonce", String(static_cast<unsigned long long>(nonce)));
+  http.addHeader("X-Frio-Signature", AssinarHmac(String(base)));
   http.POST(reinterpret_cast<uint8_t*>(corpo), strlen(corpo));
   http.end();
 }
@@ -134,6 +190,7 @@ void setup() {
   sensor.begin();
   prefs.begin("frio-que-prova", false);
   tracker.total_excursoes = prefs.getUInt("exc_total", 0);
+  RestaurarExcursaoEmAndamento(relogio.Update(millis()));
   if (strlen(WIFI_SSID) > 0) {
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
@@ -152,13 +209,35 @@ void loop() {
   sensor.requestTemperatures();
   ultima_temp_c = sensor.getTempCByIndex(0);
   const frio::Estado estado = frio::Classificar(ultima_temp_c);
-  const bool transicao = tracker.Update(agora_ms, ultima_temp_c);
-  if (transicao && tracker.em_excursao) {
-    EnviarAlerta(estado == frio::Estado::kSemSensor ? "sem-sensor" : "excursao-inicio",
-                 ultima_temp_c);
-  } else if (transicao && tracker.tem_fechada) {
-    RegistrarExcursao();
-    EnviarAlerta("excursao-fim", ultima_temp_c);
+  // Falha de sensor não fecha excursão nem emite fim falso; normal→
+  // sem-sensor alerta; sensor que volta continua a mesma excursão
+  // (auditoria 17/12, achado 3.1 — mesma semântica do simulador).
+  switch (tracker.UpdateEvento(agora_ms, ultima_temp_c)) {
+    case frio::Evento::kExcursaoInicio:
+      PersistirExcursaoEmAndamento(agora_ms);
+      EnviarAlerta("excursao-inicio", ultima_temp_c, false);
+      break;
+    case frio::Evento::kExcursaoFim:
+      RegistrarExcursao();
+      PersistirExcursaoEmAndamento(agora_ms);  // limpa a "ativa" da NVS
+      EnviarAlerta("excursao-fim", ultima_temp_c, tracker.fechada_com_lacuna);
+      break;
+    case frio::Evento::kSemSensor:
+      if (tracker.em_excursao) PersistirExcursaoEmAndamento(agora_ms);
+      EnviarAlerta("sem-sensor", ultima_temp_c, tracker.em_excursao);
+      break;
+    case frio::Evento::kSensorVoltou:
+      if (tracker.em_excursao) PersistirExcursaoEmAndamento(agora_ms);
+      EnviarAlerta("sensor-voltou", ultima_temp_c, tracker.com_lacuna);
+      break;
+    case frio::Evento::kNenhum:
+      if (tracker.em_excursao &&
+          (tracker.pico_c != pico_persistido ||
+           tracker.vale_c != vale_persistido ||
+           agora_ms - ultimo_checkpoint_ms >= kCheckpointMs)) {
+        PersistirExcursaoEmAndamento(agora_ms);
+      }
+      break;
   }
   AtualizarSaidas(estado, agora_ms);
 }

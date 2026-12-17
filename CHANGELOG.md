@@ -1,5 +1,16 @@
 # Changelog — frio-que-prova
 
+## 1.0.2 — 2026-12-17
+
+- Correções da auditoria quíntupla (passadas 3/4): falha de sensor não
+  fecha excursão nem emite fim falso e normal→sem-sensor alerta
+  (firmware e simulador com a mesma semântica, lacuna marcada);
+  excursão em andamento persiste na NVS e sobrevive ao apagão;
+  histerese de 0,3 °C contra rajada; JSON do webhook com escape,
+  temperatura inválida como `null`, truncamento recusado e HMAC
+  anti-replay (timestamp + nonce persistido). Regressões nomeadas
+  no Unity e no Vitest.
+
 ## 1.0.1 — 2026-12-17
 
 - Canário A49 plantado (README + THREAT-MODEL, URL nunca acessada); axe-core real (violação do dossiê corrigida), regressão visual pixelmatch com baselines, performance budget com ratchet medido, estado carregando; matriz A65 ligada no README e auditoria AUD-01–09 em `docs/AUDITORIA-ESPECIALIZADA.md`.

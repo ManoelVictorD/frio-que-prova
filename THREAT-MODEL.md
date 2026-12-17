@@ -14,13 +14,13 @@ vacina/insulina nunca deve depender só deste aparelho.
 | T2 | Dependência comprometida (npm/PlatformIO/Actions) | lockfiles, `npm audit`, Socket Firewall, Dependabot cooldown 7d, actions por SHA + `actions.lock`, dependency review |
 | T3 | XSS / injeção no painel | zero `innerHTML` (só `textContent`/`createElementNS`), CSP `default-src 'self'; connect-src 'none'`, sem dependência externa |
 | T4 | Clickjacking do painel | frame-buster em `main.ts` (Pages não permite `frame-ancestors` por header) |
-| T5 | Alerta vazando da casa / forjado na LAN | webhook só aceita endereço local por parsing real de URL/host (`local_url.h`) e exige HMAC-SHA256 (`X-Frio-Signature`), fail-closed sem segredo; payload sem dado pessoal |
-| T6 | Leitura absurda do sensor (desconectado = −127 °C, NaN) | saneamento com faixa física −40…85 °C, estado "sem sensor" explícito, buraco visível no gráfico, fuzz em CI |
-| T7 | Apagão apaga a prova | excursões fechadas persistidas em NVS (anel de 32) e restauradas no boot; registro local não depende de nuvem |
+| T5 | Alerta vazando da casa / forjado ou repetido (replay) na LAN | webhook só aceita endereço local por parsing real de URL/host (`local_url.h`), HMAC-SHA256 sobre `<timestamp>.<nonce>.<corpo>` (`X-Frio-Signature`/`X-Frio-Timestamp`/`X-Frio-Nonce`, nonce monotônico persistido na NVS), JSON com escape real e recusa de truncamento (`webhook.h`), fail-closed sem segredo; payload sem dado pessoal. Residual declarado: HTTP puro na LAN e mDNS `.local` podem ser observados/forjados por quem já está na rede — a assinatura prova origem, não confidencialidade; receptor deve rejeitar timestamp fora de ±5 min e nonce repetido |
+| T6 | Leitura absurda do sensor (desconectado = −127 °C, NaN) | saneamento com faixa física −40…85 °C, estado "sem sensor" explícito com alerta na transição (inclusive a partir do normal), falha de sensor nunca fecha excursão nem emite fim falso — excursão fica aberta com lacuna marcada, mesma semântica firmware×simulador com regressão nomeada, fuzz em CI |
+| T7 | Apagão apaga a prova | excursões fechadas em NVS (anel de 32) e excursão EM ANDAMENTO persistida (checkpoint em transição/pico/vale ou 10 min) e restaurada no boot com lacuna marcada — tempo desligado nunca é inventado; registro local não depende de nuvem |
 | T8 | Confiança excessiva no registro | aviso honesto no painel, README e firmware: não substitui monitoramento regulado nem calibração |
 | T9 | Workflow comprometido (token, script injection) | permissões mínimas por job, `persist-credentials: false`, zizmor, timeout em todo job, sem `pull_request_target` |
-| T10 | Alerta repetido ou perdido | alerta só nas transições (entrou/saiu/sem sensor); buzzer com silêncio temporário por botão físico; LED permanente mostra o estado |
-| T11 | Relógio errado invalida o horário da prova | NTP quando há Wi-Fi; sem horário válido o registro marca `sem-horario-ntp` em vez de inventar; duração por relógio monotônico de 64 bits |
+| T10 | Alerta repetido ou perdido | alerta só nas transições (entrou/saiu/sem sensor/sensor voltou), histerese de 0,3 °C contra rajada no limite; buzzer com silêncio temporário por botão físico; LED permanente mostra o estado |
+| T11 | Relógio errado invalida o horário da prova | NTP quando há Wi-Fi (sem autenticação — residual: horário forjável na LAN, duração monotônica não depende dele); sem horário válido o registro marca `sem-horario-ntp` em vez de inventar; ISO com offset `-03:00`; duração por relógio monotônico de 64 bits |
 | T12 | Instalação insegura | sensor de baixa tensão, sonda pelo vão da porta sem furar gabinete, guia de fiação com aviso |
 
 ## Cobertura por catálogo (A57–A64)

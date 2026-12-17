@@ -3,6 +3,10 @@
 // Fora da faixa = excursão: o que importa é provar início, pico e duração.
 export const MIN_C = 2;
 export const MAX_C = 8;
+// Histerese de fechamento (mesma do firmware): abre fora de 2–8 °C,
+// fecha só ao voltar para dentro de 2,3–7,7 °C — oscilação no limite
+// não vira rajada de excursões.
+export const HISTERESE_C = 0.3;
 export const SENSOR_MIN_C = -40;
 export const SENSOR_MAX_C = 85;
 
@@ -12,6 +16,9 @@ export interface Excursion {
   inicio: number; fim: number | null; duracaoMin: number;
   picoC: number; valeC: number; tipo: "alta" | "baixa";
   grauMinutos: number; leituras: number;
+  /** Buraco sem sensor dentro da excursão: ela NÃO fecha na falha
+   * (auditoria 17/12, achado 3.1 — mesma semântica do firmware). */
+  comLacuna: boolean; lacunaMin: number;
 }
 
 /** Temperatura plausível do sensor; NaN/fora da faixa física vira null. */
@@ -32,20 +39,38 @@ export function estadoLabel(e: Estado): string {
     "sem-sensor": "Sem leitura do sensor" }[e];
 }
 
-/** Agrupa leituras fora da faixa em excursões contíguas (ordenadas por t). */
+/** Agrupa leituras fora da faixa em excursões contíguas (ordenadas por t).
+ * Leitura sem sensor não fecha excursão: marca lacuna e a mesma
+ * excursão continua quando o sensor volta (ou fecha com lacuna ao
+ * voltar normal). Fechamento exige sair da margem de histerese. */
 export function detectExcursions(readings: Reading[]): Excursion[] {
   const rs = [...readings].sort((a, b) => a.t - b.t);
   const out: Excursion[] = [];
   let cur: Excursion | null = null;
   let prevT = 0;
+  let lacunaDesde: number | null = null;
+  const fechaLacuna = (t: number) => {
+    if (cur && lacunaDesde !== null) {
+      cur.lacunaMin = Math.round((cur.lacunaMin + Math.max(0, (t - lacunaDesde) / 60000)) * 10) / 10;
+    }
+    lacunaDesde = null;
+  };
   for (const r of rs) {
     const e = classify(r.tempC);
+    if (e === "sem-sensor") {
+      if (cur && lacunaDesde === null) { cur.comLacuna = true; lacunaDesde = r.t; }
+      continue;
+    }
+    fechaLacuna(r.t);
     const fora = e === "excursao-alta" || e === "excursao-baixa";
-    if (fora && r.tempC !== null) {
-      const desvio = r.tempC > MAX_C ? r.tempC - MAX_C : MIN_C - r.tempC;
+    const naMargem = cur !== null && e === "normal" && r.tempC !== null &&
+      (r.tempC > MAX_C - HISTERESE_C || r.tempC < MIN_C + HISTERESE_C);
+    if ((fora || naMargem) && r.tempC !== null) {
+      const desvio = Math.max(0, r.tempC > MAX_C ? r.tempC - MAX_C : MIN_C - r.tempC);
       if (!cur) {
         cur = { inicio: r.t, fim: null, duracaoMin: 0, picoC: r.tempC, valeC: r.tempC,
-          tipo: r.tempC > MAX_C ? "alta" : "baixa", grauMinutos: 0, leituras: 0 };
+          tipo: r.tempC > MAX_C ? "alta" : "baixa", grauMinutos: 0, leituras: 0,
+          comLacuna: false, lacunaMin: 0 };
       }
       const dtMin = cur.leituras === 0 ? 0 : Math.max(0, (r.t - prevT) / 60000);
       cur.grauMinutos = Math.round((cur.grauMinutos + desvio * dtMin) * 10) / 10;
@@ -113,6 +138,7 @@ export function dossierText(readings: Reading[], equipamento: string): string {
     linhas.push(`Excursão ${i + 1} (${e.tipo === "alta" ? "acima de 8 °C" : "abaixo de 2 °C"}):`);
     linhas.push(`  Início: ${formatDataHora(e.inicio)} · Fim: ${e.fim === null ? "em andamento" : formatDataHora(e.fim)} · Duração: ${formatDuracao(e.duracaoMin)}`);
     linhas.push(`  Pico: ${formatTemp(e.picoC)} · Vale: ${formatTemp(e.valeC)} · Exposição: ${String(e.grauMinutos).replace(".", ",")} °C·min fora da faixa`);
+    if (e.comLacuna) linhas.push(`  Lacuna sem sensor dentro da excursão: ${formatDuracao(e.lacunaMin)} sem leitura — o fim não é provado nesse intervalo.`);
   });
   linhas.push("", "Registro indicativo gerado por sensor de baixo custo; não substitui monitoramento regulado nem a decisão do responsável técnico sobre o uso do produto.");
   return linhas.join("\n");
