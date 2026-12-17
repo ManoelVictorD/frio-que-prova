@@ -90,6 +90,8 @@ try {
     });
     await page.waitForTimeout(150);
     const foto = await page.screenshot();
+    mkdirSync("/tmp/frio-visual", { recursive: true });
+    writeFileSync(`/tmp/frio-visual/${nome}.png`, foto);
     const baselinePath = join(BASELINES, `${nome}.png`);
     if (ATUALIZAR || !existsSync(baselinePath)) {
       writeFileSync(baselinePath, foto);

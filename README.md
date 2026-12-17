@@ -63,7 +63,7 @@ webhook só local com HMAC e fail-closed. Detalhes em
 Matriz de testes por camada (A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md) ·
 Auditoria especializada AUD-01–09: [docs/AUDITORIA-ESPECIALIZADA.md](docs/AUDITORIA-ESPECIALIZADA.md).
 
-- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/static/about/mg7xe4al0uxus15nbh6j0xhm5/index.html —
+- **Canary token (A49) plantado em 17/12/2026:** https://mg7xe4al0uxus15nbh6j0xhm5.canarytokens.com/ —
   tripwire de detecção (web bug, memo conforme o repositório); se
   alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
   acessada por nós; a trava `canary-trava` confere a presença aqui e

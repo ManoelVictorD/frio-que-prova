@@ -317,6 +317,15 @@ jobs:
           node scripts/visual-regression.mjs --url http://127.0.0.1:4173/
           node scripts/perf-budget.mjs
 
+      - name: Screenshots dos 3 viewports (conferência humana)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: screenshots-3-viewports
+          path: /tmp/frio-visual
+          retention-days: 30
+          if-no-files-found: ignore
+
   zizmor:
     name: Zizmor (auditoria dos workflows)
     runs-on: ubuntu-latest

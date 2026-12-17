@@ -52,7 +52,7 @@ vacina/insulina nunca deve depender só deste aparelho.
 
 ## Canário (A49)
 
-- **Canary token (A49) plantado em 17/12/2026:** https://canarytokens.com/static/about/mg7xe4al0uxus15nbh6j0xhm5/index.html —
+- **Canary token (A49) plantado em 17/12/2026:** https://mg7xe4al0uxus15nbh6j0xhm5.canarytokens.com/ —
   tripwire de detecção (web bug, memo conforme o repositório); se
   alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca
   acessada por nós; a trava `canary-trava` confere a presença aqui e
