@@ -1,7 +1,7 @@
 {
   "description": "Simulador do frio-que-prova: cadeia do frio 2–8 °C, excursões, dossiê exportável e cenários de apagão (ESP32 + DS18B20).",
   "devDependencies": {
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "4.1.12",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
