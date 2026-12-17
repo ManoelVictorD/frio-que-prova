@@ -15,7 +15,7 @@
 #include <OneWire.h>
 #include <Preferences.h>
 #include <WiFi.h>
-#include <mbedtls/md.h>
+#include <psa/crypto.h>
 #include <time.h>
 
 #include "coldchain.h"
@@ -122,18 +122,26 @@ void RestaurarExcursaoEmAndamento(uint64_t agora_ms) {
 }
 
 String AssinarHmac(const String& corpo) {
+  // PSA Crypto: a API mbedtls_md_hmac_* saiu no mbedTLS 4 (plataforma
+  // espressif32 9.x); HMAC-SHA256 via psa_mac_compute, fail-closed.
   unsigned char mac[32];
+  size_t mac_len = 0;
   const char* segredo = ALERT_WEBHOOK_SECRET;
-  mbedtls_md_context_t ctx;
-  mbedtls_md_init(&ctx);
-  mbedtls_md_setup(&ctx, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 1);
-  mbedtls_md_hmac_starts(&ctx, reinterpret_cast<const unsigned char*>(segredo),
-                         strlen(segredo));
-  mbedtls_md_hmac_update(&ctx,
-                         reinterpret_cast<const unsigned char*>(corpo.c_str()),
-                         corpo.length());
-  mbedtls_md_hmac_finish(&ctx, mac);
-  mbedtls_md_free(&ctx);
+  if (psa_crypto_init() != PSA_SUCCESS) return String();
+  psa_key_attributes_t attrs = PSA_KEY_ATTRIBUTES_INIT;
+  psa_set_key_usage_flags(&attrs, PSA_KEY_USAGE_SIGN_MESSAGE);
+  psa_set_key_algorithm(&attrs, PSA_ALG_HMAC(PSA_ALG_SHA_256));
+  psa_set_key_type(&attrs, PSA_KEY_TYPE_HMAC);
+  psa_key_id_t chave = 0;
+  psa_status_t st = psa_import_key(
+      &attrs, reinterpret_cast<const uint8_t*>(segredo), strlen(segredo), &chave);
+  psa_reset_key_attributes(&attrs);
+  if (st != PSA_SUCCESS) return String();
+  st = psa_mac_compute(chave, PSA_ALG_HMAC(PSA_ALG_SHA_256),
+                       reinterpret_cast<const uint8_t*>(corpo.c_str()),
+                       corpo.length(), mac, sizeof(mac), &mac_len);
+  psa_destroy_key(chave);
+  if (st != PSA_SUCCESS || mac_len != sizeof(mac)) return String();
   char hex[65];
   for (int i = 0; i < 32; ++i) snprintf(hex + i * 2, 3, "%02x", mac[i]);
   return String("sha256=") + hex;
@@ -162,13 +170,15 @@ void EnviarAlerta(const char* evento, float temp_c, bool com_lacuna) {
   }
   char base[768];
   if (!frio::MontarBaseAssinatura(base, sizeof(base), timestamp, nonce, corpo)) return;
+  const String assinatura = AssinarHmac(String(base));
+  if (assinatura.isEmpty()) return;  // sem assinatura, nada sai
   HTTPClient http;
   http.setTimeout(5000);
   if (!http.begin(ALERT_WEBHOOK_URL)) return;
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Frio-Timestamp", String(static_cast<long long>(timestamp)));
   http.addHeader("X-Frio-Nonce", String(static_cast<unsigned long long>(nonce)));
-  http.addHeader("X-Frio-Signature", AssinarHmac(String(base)));
+  http.addHeader("X-Frio-Signature", assinatura);
   http.POST(reinterpret_cast<uint8_t*>(corpo), strlen(corpo));
   http.end();
 }
