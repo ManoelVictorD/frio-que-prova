@@ -70,6 +70,10 @@ struct SnapshotExcursao {
 struct ExcursionTracker {
   bool em_excursao = false;
   uint64_t inicio_ms = 0;
+  // Duração já acumulada antes de um reboot (restauração da NVS):
+  // o relógio monotônico zera no boot, então a duração provada é
+  // base + (agora - inicio), sem inventar o tempo desligado.
+  uint64_t duracao_base_ms = 0;
   float pico_c = 0.0f;
   float vale_c = 0.0f;
   uint32_t leituras = 0;
@@ -109,6 +113,7 @@ struct ExcursionTracker {
       if (!em_excursao) {
         em_excursao = true;
         inicio_ms = now_ms;
+        duracao_base_ms = 0;
         pico_c = temp_c;
         vale_c = temp_c;
         leituras = 1;
@@ -132,10 +137,10 @@ struct ExcursionTracker {
         ++leituras;
         return estava_sem_sensor ? Evento::kSensorVoltou : Evento::kNenhum;
       }
+      fechada_duracao_ms = DuracaoAtualMs(now_ms);
       em_excursao = false;
       tem_fechada = true;
       fechada_inicio_ms = inicio_ms;
-      fechada_duracao_ms = now_ms >= inicio_ms ? now_ms - inicio_ms : 0;
       fechada_pico_c = pico_c;
       fechada_vale_c = vale_c;
       fechada_lacuna_ms = lacuna_ms;
@@ -150,7 +155,8 @@ struct ExcursionTracker {
     return UpdateEvento(now_ms, temp_c) != Evento::kNenhum;
   }
   uint64_t DuracaoAtualMs(uint64_t now_ms) const {
-    return em_excursao && now_ms >= inicio_ms ? now_ms - inicio_ms : 0;
+    if (!em_excursao) return 0;
+    return duracao_base_ms + (now_ms >= inicio_ms ? now_ms - inicio_ms : 0);
   }
 
   SnapshotExcursao TirarSnapshot(uint64_t now_ms) const {
@@ -180,7 +186,8 @@ struct ExcursionTracker {
       return false;
     }
     em_excursao = true;
-    inicio_ms = now_ms >= s.duracao_ms ? now_ms - s.duracao_ms : 0;
+    inicio_ms = now_ms;
+    duracao_base_ms = s.duracao_ms;
     pico_c = s.pico_c;
     vale_c = s.vale_c;
     leituras = s.leituras;
