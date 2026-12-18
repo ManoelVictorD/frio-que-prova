@@ -72,3 +72,9 @@ Auditoria especializada AUD-01–09: [docs/AUDITORIA-ESPECIALIZADA.md](docs/AUDI
 ## Licença
 
 MIT — ver [LICENSE](LICENSE).
+
+## Como usar
+
+Abra o `index.html` da demonstração (link no topo) ou sirva a pasta com qualquer servidor estático local.
+
+Testes: rode a suíte do repositório antes de qualquer mudança (comando no `package.json`/CI). Contribuição: veja `CONTRIBUTING.md`.

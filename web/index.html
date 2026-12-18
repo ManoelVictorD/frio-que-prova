@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,18 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <title>Frio que Prova — a geladeira de vacina que prova o que aconteceu</title>
     <link rel="stylesheet" href="/src/styles.css" />
-  </head>
+  <style data-elevacao-a11y>
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
+.skip-link:focus{left:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@supports(padding:env(safe-area-inset-top)){body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
+</style>
+<meta property="og:title" content="Frio que Prova">
+<meta property="og:description" content="Frio que Prova">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+</head>
   <body>
     <div id="app" aria-busy="true"><main><div class="estado-carregando" data-estado="carregando" role="status"><div class="skeleton skeleton-grafico" aria-hidden="true"></div><p>Carregando o gráfico da geladeira…</p></div></main></div>
     <script type="module" src="/src/main.ts"></script>
