@@ -22,6 +22,10 @@ lado, exportável em `.txt`, `.csv` e `.json`.
 > substitui monitoramento regulado**, calibração nem a decisão do
 > responsável técnico sobre o uso do produto após uma excursão.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](web/tests/visual-baselines/desktop.png)
+
 ## Como funciona
 
 | Parte | O que faz |
