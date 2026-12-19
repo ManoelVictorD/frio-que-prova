@@ -5,8 +5,8 @@
 //   node scripts/visual-regression.mjs --atualizar-baselines
 // Uso: node scripts/visual-regression.mjs [--url http://127.0.0.1:4173/]
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pixelmatch from "pixelmatch";
@@ -56,6 +56,13 @@ const executablePath = findChrome();
 if (!executablePath) { console.error("ERRO: Chrome/Chromium não encontrado"); process.exit(2); }
 const axeFonte = readFileSync(join(raiz, "node_modules", "axe-core", "axe.min.js"), "utf8");
 mkdirSync(BASELINES, { recursive: true });
+// Screenshots em diretório temporário imprevisível (alerta CodeQL
+// js/insecure-temporary-file #8): mkdtempSync cria com sufixo aleatório
+// e permissão restrita, sem caminho previsível em /tmp para symlink.
+const dirFotos = mkdtempSync(join(tmpdir(), "frio-visual-"));
+console.log(`screenshots em ${dirFotos}`);
+ok(dirFotos !== join(tmpdir(), "frio-visual") && dirFotos.startsWith(join(tmpdir(), "frio-visual-")),
+  "insecure-temporary-file: diretório de screenshots é mkdtemp imprevisível");
 const browser = await chromium.launch({ executablePath,
   args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--font-render-hinting=none", "--disable-lcd-text", "--force-device-scale-factor=1"] });
@@ -91,8 +98,7 @@ try {
     });
     await page.waitForTimeout(150);
     const foto = await page.screenshot();
-    mkdirSync("/tmp/frio-visual", { recursive: true });
-    writeFileSync(`/tmp/frio-visual/${nome}.png`, foto);
+    writeFileSync(join(dirFotos, `${nome}.png`), foto);
     const baselinePath = join(BASELINES, `${nome}.png`);
     if (ATUALIZAR || !existsSync(baselinePath)) {
       writeFileSync(baselinePath, foto);
