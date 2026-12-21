@@ -12,6 +12,7 @@
 #include <Arduino.h>
 #include <esp_task_wdt.h>
 #include "esp09_guard.h"
+#include "esp09_ota.h"
 #include <DallasTemperature.h>
 #include <HTTPClient.h>
 #include <OneWire.h>
@@ -200,7 +201,7 @@ void AtualizarSaidas(frio::Estado estado, uint64_t agora_ms) {
 // secure boot em hardware, aberto nomeado em docs/ESPECIALISTAS.md.
 // O alerta local nunca e desligado por isto: aparelho de seguranca
 // mudo e pior que aparelho em versao antiga sinalizada.
-static constexpr uint32_t kFirmwareSeqEsp09 = 1;
+static constexpr uint32_t kFirmwareSeqEsp09 = 2;
 static bool g_downgrade_detectado_esp09 = false;
 static void VerificarAntiRollbackEsp09() {
   Preferences prefs_esp09;
@@ -210,10 +211,10 @@ static void VerificarAntiRollbackEsp09() {
       frio::DecisaoVersao::kDowngradeRecusado) {
     g_downgrade_detectado_esp09 = true;
     Serial.println("ESP-09: downgrade recusado, sequencia persistida maior");
-  } else if (kFirmwareSeqEsp09 > persistida) {
-    prefs_esp09.putUInt("fw_seq", frio::SequenciaPersistidaApos(
-                                     kFirmwareSeqEsp09, persistida));
   }
+  // A sequencia persistida so avanca na confirmacao de saude da
+  // imagem (Esp09OtaSaudeTick no loop): imagem nova que nao
+  // confirma retorna a anterior sem virar downgrade.
   prefs_esp09.end();
   Serial.printf("ESP-09: sequencia %u, downgrade detectado: %s\n",
                 static_cast<unsigned>(kFirmwareSeqEsp09),
@@ -249,6 +250,7 @@ void setup() {
 }
 
 void loop() {
+  frio::ota_aparelho::Esp09OtaSaudeTick(kFirmwareSeqEsp09);
   esp_task_wdt_reset();
   const uint64_t agora_ms = relogio.Update(millis());
   if (digitalRead(kPinBotao) == LOW) silencio_ate_ms = agora_ms + kSilencioMs;
