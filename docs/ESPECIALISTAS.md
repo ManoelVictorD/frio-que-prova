@@ -21,7 +21,7 @@ em cada linha; departamento sem superfície é N/A justificado, nunca pulado.
 | ESP-06 | Dados/BI | PASSA | baseline/arsenal da disciplina → cenários sintéticos declarados; faixa 2–8 °C referenciada; frescor versionado |
 | ESP-07 | Mobile | N/A | sem app mobile/loja: superfície inexistente; responsivo web conferido em ESP-03/16 |
 | ESP-08 | Desktop | N/A | sem app desktop empacotado: superfície inexistente |
-| ESP-09 | IoT/embarcado | PASSA | baseline/arsenal da disciplina → DS18B20, NVS anel + snapshot da excursão em andamento, histerese 0,3 °C, LED/buzzer, webhook LAN HMAC anti-replay; HIL nomeado na matriz |
+| ESP-09 | IoT/embarcado | PARCIAL | baseline/arsenal da disciplina → DS18B20, NVS anel + snapshot da excursão em andamento, histerese 0,3 °C, LED/buzzer, webhook LAN HMAC anti-replay; HIL nomeado na matriz |
 | ESP-10 | Cloud/DevOps/SRE | PASSA | baseline/arsenal da disciplina → CI com build PlatformIO+Unity e Pages; custo zero |
 | ESP-11 | Segurança ofensiva | PASSA | baseline/arsenal da disciplina → sensor que some no meio da excursão, apagão, JSON hostil no webhook e replay atacados em teste |
 | ESP-12 | Segurança defensiva/AppSec | PASSA | baseline/arsenal da disciplina → parsing anti-SSRF de URL local, secrets.h fora do git, escape JSON real, canário A49 |
@@ -90,3 +90,7 @@ Abertos nomeados, sem fingir bancada que nao existe:
   liberando comando ou segredo somente apos a atestacao.
 - HIL e bancada real: aberto. Os testes desta passada sao de host
   (Unity nativo no CI); nenhum aparelho fisico foi exercitado.
+
+## Correção de rótulo em 2026-12-21 (verificação cética independente)
+
+O veredito ESP-09 sai de PASSA para PARCIAL. Aplicados e testados em host: watchdog, LWT onde há MQTT, lógica de anti-rollback (hoje só detecção e registro na partida, sem recusar a instalação) e protocolo de atestação de software (sem verificador em produção liberando comando ou segredo). Abertos de núcleo nomeados: OTA assinado A/B com verificação no aparelho, secure boot em hardware (eFuse e flash encryption em aparelho real), raiz de atestação em hardware onde aplicável (elemento seguro ou eFuse com chave não extraível) e HIL/bancada real com aparelho físico exercitado. Dono: passadas ESP-09 dos especialistas; prazo de revisão: 2026-12-28, com o que depender de aparelho físico reavaliado e registrado nessa data. Nenhum código foi alterado nesta correção, só o rótulo honesto.
