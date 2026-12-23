@@ -44,6 +44,9 @@ constexpr int kPinBuzzer = 26;
 constexpr int kPinBotao = 27;    // silencia o buzzer por 30 min
 constexpr uint64_t kIntervaloLeituraMs = 60000;
 constexpr uint64_t kSilencioMs = 30ULL * 60 * 1000;
+// Offset de calibracao assistida contra referencia (docs/fiacao.md);
+// 0 ate o operador medir o sensor dele. Fora de +-2 C reprova fechado.
+constexpr float kOffsetCalibracaoC = 0.0f;
 
 OneWire one_wire(kPinSensor);
 DallasTemperature sensor(&one_wire);
@@ -94,6 +97,7 @@ void RegistrarExcursao() {
 // (desgaste de flash: escrever a cada leitura de 1 min encurtaria a
 // vida da NVS; o intervalo sem checkpoint vira lacuna marcada).
 void PersistirExcursaoEmAndamento(uint64_t agora_ms) {
+  prefs.putUInt("schema_versao", frio::kSchemaNvsAtual);
   const frio::SnapshotExcursao snap = tracker.TirarSnapshot(agora_ms);
   prefs.putBool("ativa", snap.em_excursao);
   if (!snap.em_excursao) return;
@@ -110,6 +114,14 @@ void PersistirExcursaoEmAndamento(uint64_t agora_ms) {
 }
 
 void RestaurarExcursaoEmAndamento(uint64_t agora_ms) {
+  // Schema futuro: recusar sem tocar no estado (fail-closed). Legado
+  // sem marcador migra gravando a versao atual.
+  const frio::MigracaoNvs migracao =
+      frio::AvaliarSchemaNvs(prefs.getUInt("schema_versao", 0));
+  if (migracao == frio::MigracaoNvs::kFuturaRecusada) return;
+  if (migracao == frio::MigracaoNvs::kLegadoMigrado) {
+    prefs.putUInt("schema_versao", frio::kSchemaNvsAtual);
+  }
   if (!prefs.getBool("ativa", false)) return;
   frio::SnapshotExcursao snap;
   snap.em_excursao = true;
@@ -260,7 +272,8 @@ void loop() {
   }
   ultima_leitura_ms = agora_ms;
   sensor.requestTemperatures();
-  ultima_temp_c = sensor.getTempCByIndex(0);
+  ultima_temp_c = frio::CalibrarLeitura(sensor.getTempCByIndex(0),
+                                        kOffsetCalibracaoC);
   const frio::Estado estado = frio::Classificar(ultima_temp_c);
   // Falha de sensor não fecha excursão nem emite fim falso; normal→
   // sem-sensor alerta; sensor que volta continua a mesma excursão

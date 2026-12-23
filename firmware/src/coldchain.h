@@ -42,6 +42,31 @@ enum class Evento {
 inline bool LeituraValida(float temp_c) {
   return temp_c == temp_c && temp_c >= kSensorMinC && temp_c <= kSensorMaxC;
 }
+// Calibracao assistida do DS18B20 (2026-12-23): offset medido contra
+// referencia (gelo fundente a 0 C, docs/fiacao.md) aplicado a leitura.
+// Offset absurdo (alem de +-2 C) ou leitura invalida reprova fechado:
+// devolve NAN e o aparelho trata como sem sensor, nunca como prova.
+constexpr float kOffsetCalibracaoMaxC = 2.0f;
+inline float CalibrarLeitura(float leitura_c, float offset_c) {
+  if (!LeituraValida(leitura_c)) return leitura_c;
+  if (!(offset_c >= -kOffsetCalibracaoMaxC &&
+        offset_c <= kOffsetCalibracaoMaxC)) {
+    return kDisconnectedC;
+  }
+  return leitura_c + offset_c;
+}
+
+// Schema da NVS versionado (2026-12-23): versao 0 e o legado sem
+// marcador (mesmos campos, migra gravando a versao), versao atual
+// segue, versao futura e recusada sem tocar no estado (fail-closed).
+constexpr uint32_t kSchemaNvsAtual = 1;
+enum class MigracaoNvs { kAtual, kLegadoMigrado, kFuturaRecusada };
+inline MigracaoNvs AvaliarSchemaNvs(uint32_t versao) {
+  if (versao == kSchemaNvsAtual) return MigracaoNvs::kAtual;
+  if (versao == 0) return MigracaoNvs::kLegadoMigrado;
+  return MigracaoNvs::kFuturaRecusada;
+}
+
 inline Estado Classificar(float temp_c) {
   if (!LeituraValida(temp_c)) return Estado::kSemSensor;
   if (temp_c > kMaxC) return Estado::kExcursaoAlta;

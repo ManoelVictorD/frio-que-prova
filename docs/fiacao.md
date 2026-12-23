@@ -30,3 +30,14 @@
 Coloque a sonda no meio da geladeira, longe da parede do fundo (ponto
 mais frio) e da porta (ponto mais quente), idealmente dentro de um
 frasco com água/glicerol para amortecer aberturas rápidas de porta.
+
+## Calibracao assistida do DS18B20 (2026-12-23)
+
+1. Mistura de gelo e agua em fusao, sensor imerso sem tocar o fundo:
+   a referencia e 0 C. Aguardar estabilizar e anotar a leitura.
+2. Offset e referencia menos leitura (exemplo: le 0,4 C, offset
+   -0,4 C). Ajustar `kOffsetCalibracaoC` em firmware/src/main.cpp.
+3. Offset alem de +-2 C e recusado pelo firmware (trata como sem
+   sensor): sensor assim esta defeituoso, trocar em vez de mascarar.
+4. Registrar data, referencia e offset no historico do equipamento.
+A logica e provada em firmware/test/test_calibracao_nvs no CI.
