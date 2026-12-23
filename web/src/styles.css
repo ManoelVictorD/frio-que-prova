@@ -60,3 +60,28 @@ footer{color:var(--tinta-suave);margin-top:26px;line-height:1.6;font-size:.92rem
 .skeleton-grafico{height:300px;margin-bottom:12px;animation:skeleton-pulso 1.2s ease-in-out infinite alternate}
 @keyframes skeleton-pulso{from{opacity:.45}to{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.skeleton-grafico{animation:none}}
+
+/* Cores forcadas (ESP-16): gelo e vermelho saem, entram cores do
+   sistema. Excursao fora de 2 a 8 graus ganha borda, peso e
+   tracejado no grafico, nunca so a cor vermelha. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  .sub, .legenda, .atual small, .numero span, footer { color: CanvasText; }
+  .faixa-selo, .cartao, .dossie { background: Canvas; color: CanvasText; border: 1px solid CanvasText; box-shadow: none; }
+  button { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
+  button[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: Highlight; outline: 1px solid Highlight; font-weight: bold; }
+  button:focus-visible, input:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .estado.ok { color: CanvasText; }
+  .estado.ruim { color: CanvasText; font-weight: bold; text-decoration: underline; }
+  svg.grafico rect { fill: Canvas; stroke: CanvasText; stroke-dasharray: 4 3; }
+  svg.grafico line { stroke: CanvasText; }
+  svg.grafico text { fill: CanvasText; }
+  svg.grafico path:nth-of-type(1) { stroke: CanvasText; }
+  svg.grafico path:nth-of-type(2) { stroke: Highlight; stroke-dasharray: 6 3; }
+  input[type=range] { accent-color: Highlight; }
+  input[type=text] { background: Field; color: FieldText; border: 1px solid FieldText; }
+  .numero { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .dossie.alerta { outline: 1px dashed CanvasText; }
+  .aviso { background: Canvas; color: CanvasText; border: 1px solid CanvasText; outline: 1px solid CanvasText; font-weight: bold; }
+  .estado-vazio { background: Canvas; color: CanvasText; border: 1px dashed CanvasText; }
+}
