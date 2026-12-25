@@ -18,7 +18,7 @@ const app: HTMLElement = appEl;
 
 let cenario: ScenarioId = "apagao";
 let ambiente = 38;
-let equipamento = "Geladeira de vacinas — UBS";
+let equipamento = "Geladeira de vacinas, UBS";
 const INICIO = Date.now() - 360 * 60000;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string) {
@@ -82,7 +82,7 @@ function grafico(readings: Reading[]): SVGSVGElement {
   ns("path", { d: dDentro, fill: "none", stroke: "#1d6fa5", "stroke-width": "2.5" });
   if (dFora) ns("path", { d: dFora, fill: "none", stroke: "#c81e1e", "stroke-width": "3.5" });
   const eixo = ns("text", { x: String(P), y: String(H - 8), "font-size": "12", fill: "#3d5a6b" });
-  eixo.textContent = "últimas 6 horas · 1 leitura por minuto · vermelho = fora da faixa 2–8 °C";
+  eixo.textContent = "últimas 6 horas · 1 leitura por minuto · vermelho = fora da faixa 2 a 8 °C";
   return svg;
 }
 
@@ -108,16 +108,16 @@ function render() {
   const h1 = el("h1"); h1.append("Frio que ", Object.assign(el("span", "prova"), { textContent: "Prova" }));
   tituloBloco.append(h1, el("p", "sub",
     "Calor de 41 °C, tempestade e corte de energia: a geladeira de vacina e insulina " +
-    "sai da faixa de 2–8 °C sem deixar registro. Este guardião de baixo custo (ESP32 + " +
+    "sai da faixa de 2 a 8 °C sem deixar registro. Este guardião de baixo custo (ESP32 + " +
     "sensor DS18B20) registra com horário, apita, avisa no WhatsApp e entrega o dossiê " +
-    "da excursão — início, pico e duração — para a decisão ser com prova, não com chute."));
-  topo.append(tituloBloco, el("span", "faixa-selo", "Faixa segura: 2–8 °C"));
+    "da excursão, início, pico e duração, para a decisão ser com prova, não com chute."));
+  topo.append(tituloBloco, el("span", "faixa-selo", "Faixa segura: 2 a 8 °C"));
   main.append(topo);
 
   const grade = el("div", "grade");
   const painel = el("section", "cartao");
   painel.setAttribute("aria-label", "Simulador sem hardware");
-  painel.append(el("h2", undefined, "Simulador sem hardware — escolha o cenário"));
+  painel.append(el("h2", undefined, "Simulador sem hardware, escolha o cenário"));
   const botoes = el("div", "cenarios");
   for (const c of SCENARIOS) {
     const b = el("button", undefined, c.nome);
@@ -204,7 +204,7 @@ function render() {
     "monitoramento regulado, calibração nem a decisão do responsável técnico sobre " +
     "manter ou descartar vacina/insulina após uma excursão."));
   const rodape = el("footer", undefined,
-    "Faixa 2–8 °C: conservação de vacinas e insulinas na rede de frio (referência " +
+    "Faixa 2 a 8 °C: conservação de vacinas e insulinas na rede de frio (referência " +
     "consolidada do Ministério da Saúde/OMS, conferida em dezembro de 2026). " +
     "Contexto: onda de calor e cortes de energia no Brasil em dezembro de 2026. " +
     "Projeto aberto (MIT), gratuito, sem conta e sem rastreamento: esta página não " +
