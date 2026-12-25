@@ -1,5 +1,10 @@
 # Changelog — frio-que-prova
 
+## [Não publicado]
+
+### Corrigido
+- Marcador do console-check atualizado para o texto atual da faixa segura e timeout da espera passado na posição correta, sem afrouxar o gate de console silencioso (auditoria quíntupla de 2026-12-25).
+
 ## Fechamento da quíntupla — 2026-12-17
 
 - Pins PlatformIO atualizados (espressif32 9.0.0, DallasTemperature 4.1.0) e vigia semanal de frescor do firmware (Dependabot não cobre PlatformIO).

@@ -153,8 +153,9 @@ async function main() {
     await page.waitForFunction(
       () =>
         document.body.textContent.includes("Frio que Prova") &&
-        document.body.textContent.includes("Faixa segura: 2–8 °C") &&
+        document.body.textContent.includes("Faixa segura: 2 a 8 °C") &&
         document.body.textContent.includes("Dossiê de excursão"),
+      null,
       { timeout: 15000 },
     );
     // O gráfico contínuo tem que ter montado (SVG presente).
