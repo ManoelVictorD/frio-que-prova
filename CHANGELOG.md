@@ -4,6 +4,7 @@
 
 ### Corrigido
 - Marcador do console-check atualizado para o texto atual da faixa segura e timeout da espera passado na posição correta, sem afrouxar o gate de console silencioso (auditoria quíntupla de 2026-12-25).
+- Baselines visuais dos três viewports atualizadas com as capturas revisadas do CI, com teto de diff intacto.
 
 ## Fechamento da quíntupla — 2026-12-17
 
