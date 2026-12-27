@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { classify, sanitizeTemp } from "./coldchain";
-import { FreioAlerta, JANELA_ALERTA_MS } from "./freioAlerta";
+import { classify, sanitizeTemp } from "./coldchain.js";
+import { FreioAlerta, JANELA_ALERTA_MS } from "./freioAlerta.js";
 
 // ESP-14 (A183, ISTQB 4.2.1): partição de equivalência sobre a
 // classificacao da temperatura da rede de frio. Modelo: oito
