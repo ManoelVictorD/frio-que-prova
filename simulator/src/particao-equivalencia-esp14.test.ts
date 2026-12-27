@@ -12,7 +12,7 @@ describe("partição de equivalência: temperatura da geladeira", () => {
     expect(sanitizeTemp(null)).toBeNull();
   });
   it("excursão baixa: abaixo de 2 graus", () => {
-    expect(classify(0.5)).toBe("excursão-baixa");
+    expect(classify(0.5)).toBe("excursao-baixa");
   });
   it("fronteira inferior: exatamente 2 graus e normal", () => {
     expect(classify(2)).toBe("normal");
@@ -24,7 +24,7 @@ describe("partição de equivalência: temperatura da geladeira", () => {
     expect(classify(8)).toBe("normal");
   });
   it("excursão alta: acima de 8 graus", () => {
-    expect(classify(11.3)).toBe("excursão-alta");
+    expect(classify(11.3)).toBe("excursao-alta");
   });
   it("inválida: NaN vira sem sensor, nunca normal", () => {
     expect(sanitizeTemp(Number.NaN)).toBeNull();
