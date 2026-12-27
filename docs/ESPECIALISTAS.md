@@ -115,3 +115,16 @@ comando em `docs/PROVISIONAMENTO-ESP09.md` e
 `tools/provisionar_hardware.sh`, que recusa sem hardware. Veredito
 ESP-09: PASSA no provado em software/CI; o físico está nomeado com
 prova, não como pendência de software.
+
+## Passada ESP-08 a ESP-14 em 2026-12-27 (baseline A183)
+
+Vereditos amarrados ao HEAD base `fff7ec617e90a4cc359ea72368f46ffd26e149d0` e aplicados no commit
+desta passada, um dono por repositório, sem exceção escondida.
+
+- ESP-08 desktop: N/A por superfície inexistente. Não há Electron; o produto é firmware ESP32 com DS18B20, simulador e página de dossiê, sem binário desktop nem fuse.
+- ESP-09 IoT: PASSA. Telemetria da geladeira inventariada e examinada em busca de anomalia de segurança em `docs/FIRMWARE.md`, com desvio esperado, mitigação e limite do que o webhook carrega.
+- ESP-10 cloud e SRE: PASSA. O webhook local assinado ganhou freio adaptativo no firmware (`firmware/src/esp10_freio.h`, janela de 10 minutos, fator 2), espelhado e testado em `simulator/src/freioAlerta.ts`; a recusa local acontece antes de consumir o nonce, e buzzer e registro nunca freiam.
+- ESP-11 ofensiva: N/A nomeado. Sem WebSocket em código ou dependência; o aparelho é cliente HTTP do webhook local e o dossiê é página estática com simulador.
+- ESP-12 defensiva: PASSA. PW.8 decidido antes: partição da classificação de temperatura e freio do alerta, porque revisão não prova fronteira de 2 e 8 graus nem recusa sem rede; CI do simulador com cobertura e firmware nativo executou, sem achado aberto.
+- ESP-13 privacidade: PASSA. Programa do art. 50 no `PRIVACY.md` sobre o fluxo real: temperatura, excursão e nome do equipamento, sem dado de paciente no aparelho.
+- ESP-14 QA: PASSA. `simulator/src/particao-equivalencia-esp14.test.ts` exerce 8 de 8 partições da leitura, incluindo NaN e fora da faixa física do sensor.

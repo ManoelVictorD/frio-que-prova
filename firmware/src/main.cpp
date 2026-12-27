@@ -25,6 +25,7 @@
 #include "local_url.h"
 #include "monotonic.h"
 #include "webhook.h"
+#include "esp10_freio.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -168,6 +169,12 @@ void EnviarAlerta(const char* evento, float temp_c, bool com_lacuna) {
   if (strlen(ALERT_WEBHOOK_URL) == 0 || strlen(ALERT_WEBHOOK_SECRET) == 0) return;
   if (!frio::IsLocalUrl(ALERT_WEBHOOK_URL)) return;
   if (WiFi.status() != WL_CONNECTED) return;
+  // ESP-10 (A183): freio adaptativo antes de consumir o nonce; sob
+  // recusa do receptor, o alerta é recusado aqui, sem rede. Buzzer,
+  // LED e registro da excursão nunca passam por este freio.
+  static frio::FreioAlerta freio;
+  const float sorteio = static_cast<float>(millis() % 1000) / 1000.0f;
+  if (!freio.PodeEnviar(millis(), sorteio)) return;
   // Anti-replay: nonce monotônico persistido (gravado ANTES de enviar,
   // nunca reutilizado nem após crash) + timestamp; a assinatura cobre
   // "<timestamp>.<nonce>.<corpo>" e o receptor rejeita janela vencida
@@ -194,7 +201,8 @@ void EnviarAlerta(const char* evento, float temp_c, bool com_lacuna) {
   http.addHeader("X-Frio-Timestamp", String(static_cast<long long>(timestamp)));
   http.addHeader("X-Frio-Nonce", String(static_cast<unsigned long long>(nonce)));
   http.addHeader("X-Frio-Signature", assinatura);
-  http.POST(reinterpret_cast<uint8_t*>(corpo), strlen(corpo));
+  const int codigo = http.POST(reinterpret_cast<uint8_t*>(corpo), strlen(corpo));
+  if (codigo >= 200 && codigo < 300) freio.RegistrarAceito(millis());
   http.end();
 }
 

@@ -24,3 +24,7 @@
   SECURITY.md; encarregado/DPO responde por esse canal.
 - IA Aplicada: quando houver modelo/IA, a interface declara uso,
   limites e revisão humana para decisão sobre pessoa.
+
+## Programa de governança em privacidade (LGPD, art. 50), 2026-12-27
+
+O aparelho registra temperatura, excursões com início, pico e duração, lacuna sem sensor e o nome do equipamento; o dossiê exportado prova a cadeia do frio de vacinas e insulinas sem identificar paciente. Boas práticas: nenhum nome de pessoa é pedido, webhook só para endereço local assinado com HMAC e nonce, e a página do simulador não envia leitura a servidor. Risco avaliado: o histórico revela rotina e falha de conservação de uma unidade de saúde; salvaguardas são rede local, assinatura que recusa repetição, retenção no aparelho e exportação por ação expressa. Incidente: se um dossiê vazar, conter a cópia, trocar o segredo do webhook, avaliar comunicação pelo art. 48 quando houver dado pessoal no contexto e registrar no `SECURITY.md`. Efetividade: testes de excursão, lacuna e webhook no CI e revisão programada do programa.
