@@ -43,5 +43,15 @@ describe("freio do alerta da geladeira", () => {
     for (let i = 0; i < 20; i += 1) freio.podeEnviar(i * 1000, 0.999);
     expect(freio.podeEnviar(21000, 0)).toBe(false);
     expect(freio.podeEnviar(JANELA_ALERTA_MS + 1, 0)).toBe(true);
+    freio.registrarAceito(JANELA_ALERTA_MS + 2);
+    expect(freio.probabilidadeRecusa(JANELA_ALERTA_MS + 3)).toBe(0);
+  });
+  it("receptor aceitando nunca gera recusa local", () => {
+    const freio = new FreioAlerta(0);
+    for (let i = 0; i < 6; i += 1) {
+      expect(freio.podeEnviar(i * 1000, 0)).toBe(true);
+      freio.registrarAceito(i * 1000);
+    }
+    expect(freio.probabilidadeRecusa(7000)).toBe(0);
   });
 });
