@@ -128,3 +128,23 @@ desta passada, um dono por repositório, sem exceção escondida.
 - ESP-12 defensiva: PASSA. PW.8 decidido antes: partição da classificação de temperatura e freio do alerta, porque revisão não prova fronteira de 2 e 8 graus nem recusa sem rede; CI do simulador com cobertura e firmware nativo executou, sem achado aberto.
 - ESP-13 privacidade: PASSA. Programa do art. 50 no `PRIVACY.md` sobre o fluxo real: temperatura, excursão e nome do equipamento, sem dado de paciente no aparelho.
 - ESP-14 QA: PASSA. `simulator/src/particao-equivalencia-esp14.test.ts` exerce 8 de 8 partições da leitura, incluindo NaN e fora da faixa física do sensor.
+
+## ESP-15 a ESP-21, 2026-12-28
+
+- ESP-15 imagem responsiva: N/A nomeado. O dossie e o simulador nao
+  exibem imagem raster de conteudo; a curva de temperatura e desenho
+  e o raster existente e icone do manifesto.
+- ESP-16 titulo de pagina: PASSA. Titulo descritivo unico em
+  web/index.html nomeando a geladeira de vacina que prova o ocorrido.
+- ESP-17 excecao capturada: PASSA. Varredura executada; as capturas
+  de sondagem de navegador no console-check justificam no lugar a
+  queda para o Chrome do sistema e o proximo nome tentado.
+- ESP-18 variavel de ambiente: PASSA. .env.example novo com QA, CI
+  e chave OTA como segredo de Actions, sem valor real, e excecao do
+  exemplo no .gitignore que antes engolia qualquer .env.
+- ESP-19 revisao de dependencia: PASSA conferido no ci.yml, pull
+  request, SHA completo e fail-on-severity high.
+- ESP-20 alerta acionavel: PASSA. Criterio no docs/SLO.md ligado a
+  excursao fora de 2 a 8 graus com conduta ainda possivel.
+- ESP-21 esquema de dados de modelo: N/A nomeado. Sem treino nem
+  inferencia; faixa, histerese e excursao sao regra termica fixa.
